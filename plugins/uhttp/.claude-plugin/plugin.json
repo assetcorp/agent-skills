@@ -1,0 +1,24 @@
+{
+  "name": "uhttp",
+  "displayName": "uhttp",
+  "version": "1.0.0",
+  "description": "Builds HTTP and WebSocket servers for Node.js with uhttp on uWebSockets.js, with routes, middleware, uploads, worker threads, and migration from other frameworks.",
+  "author": {
+    "name": "Delali",
+    "url": "https://sondelali.com"
+  },
+  "homepage": "https://uhttp.sondelali.com",
+  "repository": "https://github.com/assetcorp/uhttp",
+  "license": "MIT",
+  "keywords": [
+    "http",
+    "websocket",
+    "server",
+    "uwebsockets",
+    "nodejs",
+    "typescript"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://uhttp.sondelali.com",
+  "supportUrl": "https://github.com/assetcorp/uhttp/issues"
+}

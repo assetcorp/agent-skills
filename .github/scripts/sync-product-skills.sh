@@ -150,7 +150,7 @@ write_outputs() {
     git -C "$repository_root" diff --cached --binary -- plugins >"${output_dir}/changes.patch"
     git -C "$repository_root" reset --quiet -- plugins
     {
-      echo "Copies each plugin's skill, LICENSE, and NOTICE from the \`${SOURCE_BRANCH}\` branch of its product repository and raises the plugin's patch version."
+      echo "Copies each plugin's skill, its LICENSE, and its NOTICE where one exists from the \`${SOURCE_BRANCH}\` branch of its product repository and raises the plugin's patch version."
       echo
       printf '%s\n' "${summary_lines[@]}"
       echo
@@ -165,5 +165,6 @@ write_outputs() {
 
 sync_plugin narsil assetcorp/narsil skills/narsil
 sync_plugin sirannon assetcorp/sirannon-db skills/sirannon
+sync_plugin uhttp assetcorp/uhttp skills/uhttp
 "${repository_root}/.github/scripts/validate-plugins.sh"
 write_outputs

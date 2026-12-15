@@ -1,6 +1,6 @@
 {
   "name": "assetcorp",
-  "description": "Claude Code plugins that teach Claude to build with Narsil search and the Sirannon database.",
+  "description": "Claude Code plugins that teach Claude to build with Narsil search, the Sirannon database, and the uhttp server.",
   "owner": {
     "name": "Delali",
     "url": "https://sondelali.com"
@@ -14,6 +14,11 @@
     {
       "name": "sirannon",
       "source": "./plugins/sirannon",
+      "category": "development"
+    },
+    {
+      "name": "uhttp",
+      "source": "./plugins/uhttp",
       "category": "development"
     }
   ]
