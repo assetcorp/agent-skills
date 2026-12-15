@@ -3,9 +3,13 @@ set -euo pipefail
 
 readonly SYNC_BRANCH="automation/sync-product-skills"
 readonly BASE_BRANCH="main"
+readonly SOURCE_BRANCH="main"
+readonly SYNC_APP="github-actions"
 readonly PULL_REQUEST_TITLE="chore(plugins): sync skills from product repositories"
 readonly BOT_NAME="github-actions[bot]"
 readonly BOT_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+readonly SYNCED_SOURCE_PATTERN='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+@[0-9a-f]{40}$'
+readonly CLOSED_PULL_REQUEST_LOOKBACK=100
 
 readonly changes_dir="${1:?usage: open-sync-pull-request.sh <changes-dir>}"
 readonly patch_file="${changes_dir}/changes.patch"
@@ -20,6 +24,11 @@ fail() {
   exit 1
 }
 
+stop_as_stale() {
+  echo "::notice::$*"
+  exit 0
+}
+
 fetch_branch_tip() {
   local branch="$1"
   if git fetch --quiet --depth 1 origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" 2>/dev/null; then
@@ -27,23 +36,46 @@ fetch_branch_tip() {
   fi
 }
 
-open_pull_request_number() {
-  gh pr list --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty'
+check_sources_are_current() {
+  local entry repository commit current checked=0
+  for entry in ${SYNCED_SOURCES:-}; do
+    [[ "$entry" =~ $SYNCED_SOURCE_PATTERN ]] || fail "SYNCED_SOURCES entry '${entry}' is not <owner>/<repository>@<commit>"
+    repository="${entry%@*}"
+    commit="${entry#*@}"
+    current="$(git ls-remote "https://github.com/${repository}.git" "refs/heads/${SOURCE_BRANCH}" | cut -f1)"
+    [[ -n "$current" ]] || fail "Could not read the ${SOURCE_BRANCH} branch of ${repository}"
+    [[ "$current" == "$commit" ]] ||
+      stop_as_stale "This run synced ${repository}@${commit:0:12}, and ${SOURCE_BRANCH} is now ${current:0:12}, so it changes nothing. The next run syncs again."
+    checked=$((checked + 1))
+  done
+  ((checked > 0)) || fail "SYNCED_SOURCES lists no product repository commits"
 }
 
-closed_unmerged_pull_requests_at() {
-  local commit="$1"
-  gh pr list --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state closed --json headRefOid,mergedAt \
-    --jq "[.[] | select(.mergedAt == null and .headRefOid == \"${commit}\")] | length"
+list_sync_pull_requests() {
+  local state="$1" fields="$2" filter="$3"
+  gh pr list --app "$SYNC_APP" --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state "$state" \
+    --limit "$CLOSED_PULL_REQUEST_LOOKBACK" --json "isCrossRepository,${fields}" \
+    --jq "[.[] | select(.isCrossRepository == false)] | ${filter}"
+}
+
+source_commits_in_body() {
+  grep -oE 'tree/[0-9a-f]{40}/' "$1" | cut -c6-45 | LC_ALL=C sort -u | paste -sd, - || true
+}
+
+closed_source_commits() {
+  list_sync_pull_requests closed "body,mergedAt" \
+    '.[] | select(.mergedAt == null) | [.body | scan("tree/([0-9a-f]{40})/") | .[0]] | unique | join(",")'
 }
 
 [[ "$(git rev-parse HEAD)" == "$(fetch_branch_tip "$BASE_BRANCH")" ]] ||
-  fail "This run synced $(git rev-parse --short HEAD), which is not the tip of ${BASE_BRANCH}, so it changes nothing. The next run on ${BASE_BRANCH} syncs again."
+  stop_as_stale "This run synced $(git rev-parse --short HEAD), which is not the tip of ${BASE_BRANCH}, so it changes nothing. The next run on ${BASE_BRANCH} syncs again."
+check_sources_are_current
 
-existing_number="$(open_pull_request_number)"
+existing_number="$(list_sync_pull_requests open number '.[0].number // empty')"
 
 if [[ ! -s "$patch_file" ]]; then
   if [[ -n "$existing_number" ]]; then
+    gh pr edit "$existing_number" --body "The plugins on ${BASE_BRANCH} match the product repositories."
     gh pr close "$existing_number" --delete-branch \
       --comment "The plugins on ${BASE_BRANCH} match the product repositories, so this sync is no longer needed."
     echo "Closed pull request #${existing_number}"
@@ -54,6 +86,17 @@ if [[ ! -s "$patch_file" ]]; then
 fi
 
 [[ -s "$body_file" ]] || fail "${body_file} is missing or empty"
+source_commits="$(source_commits_in_body "$body_file")"
+[[ -n "$source_commits" ]] || fail "${body_file} records no product repository commits"
+
+closed_commits=""
+if [[ -z "$existing_number" ]]; then
+  closed_commits="$(closed_source_commits)"
+fi
+if [[ -n "$closed_commits" ]] && grep -qxF -- "$source_commits" <<<"$closed_commits"; then
+  echo "A maintainer closed the pull request for these product repository commits, so it stays closed until one of them changes"
+  exit 0
+fi
 
 git switch --quiet -C "$SYNC_BRANCH"
 git apply --index --binary "$patch_file"
@@ -67,10 +110,6 @@ git -c user.name="$BOT_NAME" -c user.email="$BOT_EMAIL" commit --quiet --no-veri
 sync_branch_tip="$(fetch_branch_tip "$SYNC_BRANCH")"
 if [[ -n "$sync_branch_tip" && "$(git rev-parse 'HEAD^{tree}')" == "$(git rev-parse "${sync_branch_tip}^{tree}")" ]]; then
   echo "${SYNC_BRANCH} already holds these changes"
-  if [[ -z "$existing_number" && "$(closed_unmerged_pull_requests_at "$sync_branch_tip")" != "0" ]]; then
-    echo "A maintainer closed the pull request for these changes, so it stays closed until a product repository changes again"
-    exit 0
-  fi
 else
   git push --quiet --force origin "HEAD:refs/heads/${SYNC_BRANCH}"
   echo "Pushed ${SYNC_BRANCH}"

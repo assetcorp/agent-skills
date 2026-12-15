@@ -20,6 +20,7 @@ trap 'rm -rf "$work_dir"' EXIT
 
 changed_plugins=0
 summary_lines=()
+synced_sources=()
 
 fail() {
   echo "::error::$*" >&2
@@ -111,6 +112,7 @@ sync_plugin() {
 
   fetch_source "$repository" "$source"
   source_commit="$(git -C "$source" rev-parse HEAD)"
+  synced_sources+=("${repository}@${source_commit}")
 
   listing="${work_dir}/${plugin}-skill.list"
   list_tree "$source" "$listing" "$skill_path"
@@ -153,6 +155,7 @@ write_outputs() {
   fi
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "changed=${changed}" >>"$GITHUB_OUTPUT"
+    echo "sources=${synced_sources[*]}" >>"$GITHUB_OUTPUT"
   fi
 }
 

@@ -25,6 +25,7 @@ jobs:
       contents: read
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
+      sources: ${{ steps.sync.outputs.sources }}
 
     steps:
       - name: Checkout
@@ -76,4 +77,5 @@ jobs:
       - name: Open, update, or close the pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          SYNCED_SOURCES: ${{ needs.sync.outputs.sources }}
         run: .github/scripts/open-sync-pull-request.sh "${RUNNER_TEMP}/${CHANGES_ARTIFACT}"
