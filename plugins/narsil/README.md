@@ -26,12 +26,12 @@ When Claude follows the skill in your project, it can take these steps:
 - Start the `ghcr.io/assetcorp/narsil` container image with Docker when you choose to serve the index.
 - Type-check, compile, and run the code that it writes, so that it can confirm that a document comes back from a matching search.
 
-Your Claude Code permission settings decide whether Claude asks you before it runs each command.
+Claude Code asks you before Claude runs each command, unless your permission settings already allow that command.
 
 ## Source and support
 
-The skill is maintained in the [Narsil repository](https://github.com/assetcorp/narsil/tree/main/skills/narsil), and a scheduled workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies it into this plugin. Other agents can install the same skill with `npx skills add assetcorp/narsil`. Report a problem in the [Narsil issue tracker](https://github.com/assetcorp/narsil/issues).
+Every day, a workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies the skill into this plugin from the [Narsil repository](https://github.com/assetcorp/narsil/tree/main/skills/narsil), which holds its source. Other agents can install the same skill with `npx skills add assetcorp/narsil`. Report a problem in the [Narsil issue tracker](https://github.com/assetcorp/narsil/issues).
 
 ## License
 
-The plugin is licensed under the Apache License, Version 2.0. The LICENSE and NOTICE files in this folder are copies from the Narsil repository.
+The Apache License, Version 2.0, covers this plugin. The workflow copies the LICENSE and NOTICE files in this folder from the Narsil repository along with the skill.

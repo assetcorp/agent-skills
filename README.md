@@ -23,36 +23,34 @@ npx skills add assetcorp/agent-skills --skill cli-builder
 npx skills add assetcorp/agent-skills --all
 
 # Install to a specific agent
-npx skills add assetcorp/agent-skills --skill narsil -a claude-code -a codex -a cursor
+npx skills add assetcorp/agent-skills --skill cli-builder -a claude-code -a codex -a cursor
 ```
 
 The CLI detects skills, copies the files locally, and makes them available to your agent. It works with Claude Code, Codex, Cursor, GitHub Copilot, OpenCode, and other compatible agents.
 
 ## Claude Code plugins
 
-Claude Code users can also install the Narsil, Sirannon, and uhttp skills as plugins, which Claude Code keeps up to date. This repository is a Claude Code plugin marketplace called `assetcorp`, and each plugin holds one skill:
-
-| Plugin | What it adds |
-| ------ | ------------ |
-| [narsil](plugins/narsil/) | The narsil skill |
-| [sirannon](plugins/sirannon/) | The sirannon skill |
-| [uhttp](plugins/uhttp/) | The uhttp skill |
-
-Add the marketplace in Claude Code, then install the plugins that you want:
+Claude Code users can also install a skill as a plugin when the skill has one, and then update it with `claude plugin update`. This repository is a Claude Code plugin marketplace called `assetcorp`, and the [plugins](plugins/) folder holds one plugin for each of those skills. Add the marketplace in Claude Code, then install a plugin by its name:
 
 ```text
 /plugin marketplace add assetcorp/agent-skills
-/plugin install narsil@assetcorp
-/plugin install sirannon@assetcorp
-/plugin install uhttp@assetcorp
+/plugin install <plugin>@assetcorp
 ```
 
-Run `.github/scripts/validate-plugins.sh` with Claude Code installed to check the marketplace and all three plugins before you push.
+Run `.github/scripts/validate-plugins.sh` with Claude Code installed to check the marketplace and every plugin before you push.
 
-## Where the Narsil, Sirannon, and uhttp skills come from
+## Skills from product repositories
 
-The three skills are maintained in [assetcorp/narsil](https://github.com/assetcorp/narsil/tree/main/skills/narsil), [assetcorp/sirannon-db](https://github.com/assetcorp/sirannon-db/tree/main/skills/sirannon), and [assetcorp/uhttp](https://github.com/assetcorp/uhttp/tree/main/skills/uhttp). Every day, the [Sync Product Skills](.github/workflows/sync-product-skills.yml) workflow copies each skill from its repository's `main` branch, raises the plugin's patch version when the files differ, and opens or updates one pull request. Edit a skill in its product repository, because the next sync replaces any change made under `plugins/*/skills`. When you need a change that the sync hasn't merged yet, install the skill from its product repository with `npx skills add assetcorp/narsil`, `npx skills add assetcorp/sirannon-db`, or `npx skills add assetcorp/uhttp`.
+Some skills live in the repository of the product that they teach, so that a change to a skill can merge in the same pull request as the code that it describes:
+
+| Skill | Product repository |
+| ----- | ------------------ |
+| narsil | [assetcorp/narsil](https://github.com/assetcorp/narsil/tree/main/skills/narsil) |
+| sirannon | [assetcorp/sirannon-db](https://github.com/assetcorp/sirannon-db/tree/main/skills/sirannon) |
+| uhttp | [assetcorp/uhttp](https://github.com/assetcorp/uhttp/tree/main/skills/uhttp) |
+
+Every day, the [Sync Product Skills](.github/workflows/sync-product-skills.yml) workflow copies each of these skills from the `main` branch of its repository. When the files differ, the workflow raises the plugin's patch version and opens or updates one pull request. Edit one of these skills in its product repository, because the next sync replaces any change that someone makes under `plugins/*/skills`. When you need a change that hasn't reached this repository yet, install the skill from its product repository, for example with `npx skills add assetcorp/narsil`.
 
 ## License
 
-[MIT](LICENSE). Each skill under [plugins/](plugins/) carries the license of its product repository in its plugin folder: the Apache License, Version 2.0, for narsil and sirannon, and the MIT License for uhttp.
+[MIT](LICENSE). Each plugin folder under [plugins/](plugins/) holds the license of its product repository, which covers the skill in that folder.

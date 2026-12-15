@@ -25,12 +25,12 @@ When Claude follows the skill in your project, it can take these steps:
 - Read the documentation for the installed version at sirannon.sondelali.com.
 - Type-check and run the code that it writes, so that it can confirm that a row it writes comes back from a read.
 
-Your Claude Code permission settings decide whether Claude asks you before it runs each command.
+Claude Code asks you before Claude runs each command, unless your permission settings already allow that command.
 
 ## Source and support
 
-The skill is maintained in the [Sirannon repository](https://github.com/assetcorp/sirannon-db/tree/main/skills/sirannon), and a scheduled workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies it into this plugin. Other agents can install the same skill with `npx skills add assetcorp/sirannon-db`. Report a problem in the [Sirannon issue tracker](https://github.com/assetcorp/sirannon-db/issues).
+Every day, a workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies the skill into this plugin from the [Sirannon repository](https://github.com/assetcorp/sirannon-db/tree/main/skills/sirannon), which holds its source. Other agents can install the same skill with `npx skills add assetcorp/sirannon-db`. Report a problem in the [Sirannon issue tracker](https://github.com/assetcorp/sirannon-db/issues).
 
 ## License
 
-The plugin is licensed under the Apache License, Version 2.0. The LICENSE and NOTICE files in this folder are copies from the Sirannon repository.
+The Apache License, Version 2.0, covers this plugin. The workflow copies the LICENSE and NOTICE files in this folder from the Sirannon repository along with the skill.

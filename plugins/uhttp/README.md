@@ -29,12 +29,12 @@ When Claude follows the skill in your project, it can take these steps:
 - Type-check the code, start the server, and send requests to it with `curl`, `fetch`, or a WebSocket, so that it can confirm that each route answers. When the code leaves out the `host` option, the server listens on every network interface while it runs, so other machines on your network can reach it.
 - When you move an app from Express, Fastify, or Hono, start the old app to record the response of each route, replace its middleware packages with uhttp middleware, rewrite its tests, remove the old framework once those tests pass, and compare the new server's responses with the recorded ones.
 
-Your Claude Code permission settings decide whether Claude asks you before it runs each command.
+Claude Code asks you before Claude runs each command, unless your permission settings already allow that command.
 
 ## Source and support
 
-The skill is maintained in the [uhttp repository](https://github.com/assetcorp/uhttp/tree/main/skills/uhttp), and a scheduled workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies it into this plugin. Other agents can install the same skill with `npx skills add assetcorp/uhttp`. Report a problem in the [uhttp issue tracker](https://github.com/assetcorp/uhttp/issues).
+Every day, a workflow in [assetcorp/agent-skills](https://github.com/assetcorp/agent-skills) copies the skill into this plugin from the [uhttp repository](https://github.com/assetcorp/uhttp/tree/main/skills/uhttp), which holds its source. Other agents can install the same skill with `npx skills add assetcorp/uhttp`. Report a problem in the [uhttp issue tracker](https://github.com/assetcorp/uhttp/issues).
 
 ## License
 
-The plugin is licensed under the MIT License. The LICENSE file in this folder is a copy from the uhttp repository.
+The MIT License covers this plugin. The workflow copies the LICENSE file in this folder from the uhttp repository along with the skill.

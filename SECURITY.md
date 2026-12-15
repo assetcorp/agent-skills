@@ -2,19 +2,16 @@
 
 ## Supported versions
 
-Security fixes go into the latest version of each skill on the `main` branch. Install the skill again with `npx skills add`, or update its Claude Code plugin with `claude plugin update <name>@assetcorp`, before you report a problem, in case a fix already exists.
+The `main` branch holds every security fix. Before you report a problem, install the skill again with `npx skills add`, or update its plugin with `claude plugin update <name>@assetcorp`, in case a fix already exists.
 
 ## Where to report
 
-The narsil, sirannon, and uhttp skills are copies of the skills in their product repositories, and the daily sync copies every fix from there. Report a problem in what one of those skills tells an agent to do to the repository that owns it, so that the fix reaches this repository and the product's own skill together:
+Report a security problem through a private advisory form, which keeps the report private until a fix is released:
 
-- Narsil: [the advisory form for assetcorp/narsil](https://github.com/assetcorp/narsil/security/advisories/new)
-- Sirannon: [the advisory form for assetcorp/sirannon-db](https://github.com/assetcorp/sirannon-db/security/advisories/new)
-- uhttp: [the advisory form for assetcorp/uhttp](https://github.com/assetcorp/uhttp/security/advisories/new)
+- When the skill comes from a product repository, use the advisory form of that repository, so that the fix reaches the product's skill and this repository together. The README's table of skills from product repositories links each one, and the form is on the repository's **Security** tab under **Report a vulnerability**.
+- For any other skill, the plugin marketplace, a plugin manifest, or the sync and validation workflows, use [this repository's advisory form](https://github.com/assetcorp/agent-skills/security/advisories/new).
 
-Report a problem in any other skill, the plugin marketplace, a plugin manifest, or the sync and validation workflows to this repository through [its advisory form](https://github.com/assetcorp/agent-skills/security/advisories/new). Each form keeps the report private until a fix is ready.
-
-Please do not open a public issue for a security problem, and please do not disclose it publicly before a fix is released.
+Keep the problem out of public issues and discussions until a fix is released.
 
 Include as much as you can:
 
@@ -25,4 +22,4 @@ Include as much as you can:
 
 ## What to expect
 
-You will get an acknowledgement of your report. Once the problem is confirmed, a fix and a coordinated disclosure will follow.
+I will acknowledge your report. Once I confirm the problem, I will release a fix and agree a disclosure date with you.

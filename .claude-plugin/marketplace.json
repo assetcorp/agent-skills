@@ -1,6 +1,6 @@
 {
   "name": "assetcorp",
-  "description": "Claude Code plugins that teach Claude to build with Narsil search, the Sirannon database, and the uhttp server.",
+  "description": "Each plugin teaches Claude to build with one of the libraries and tools that assetcorp publishes.",
   "owner": {
     "name": "Delali",
     "url": "https://sondelali.com"
