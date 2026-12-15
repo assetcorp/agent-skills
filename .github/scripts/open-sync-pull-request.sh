@@ -10,6 +10,7 @@ readonly BOT_NAME="github-actions[bot]"
 readonly BOT_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
 readonly SYNCED_SOURCE_PATTERN='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+@[0-9a-f]{40}$'
 readonly CLOSED_PULL_REQUEST_LOOKBACK=100
+readonly CONTENT_FINGERPRINT_LABEL="Synced content fingerprint:"
 
 readonly changes_dir="${1:?usage: open-sync-pull-request.sh <changes-dir>}"
 readonly patch_file="${changes_dir}/changes.patch"
@@ -42,7 +43,8 @@ check_sources_are_current() {
     [[ "$entry" =~ $SYNCED_SOURCE_PATTERN ]] || fail "SYNCED_SOURCES entry '${entry}' is not <owner>/<repository>@<commit>"
     repository="${entry%@*}"
     commit="${entry#*@}"
-    current="$(git ls-remote "https://github.com/${repository}.git" "refs/heads/${SOURCE_BRANCH}" | cut -f1)"
+    current="$(git ls-remote "https://github.com/${repository}.git" "refs/heads/${SOURCE_BRANCH}" |
+      awk -F '\t' -v ref="refs/heads/${SOURCE_BRANCH}" '$2 == ref { print $1 }')"
     [[ -n "$current" ]] || fail "Could not read the ${SOURCE_BRANCH} branch of ${repository}"
     [[ "$current" == "$commit" ]] ||
       stop_as_stale "This run synced ${repository}@${commit:0:12}, and ${SOURCE_BRANCH} is now ${current:0:12}, so it changes nothing. The next run syncs again."
@@ -54,17 +56,17 @@ check_sources_are_current() {
 list_sync_pull_requests() {
   local state="$1" fields="$2" filter="$3"
   gh pr list --app "$SYNC_APP" --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state "$state" \
-    --limit "$CLOSED_PULL_REQUEST_LOOKBACK" --json "isCrossRepository,${fields}" \
-    --jq "[.[] | select(.isCrossRepository == false)] | ${filter}"
+    --limit "$CLOSED_PULL_REQUEST_LOOKBACK" --json "isCrossRepository,headRefName,${fields}" \
+    --jq "[.[] | select(.isCrossRepository == false and .headRefName == \"${SYNC_BRANCH}\")] | ${filter}"
 }
 
-source_commits_in_body() {
-  grep -oE 'tree/[0-9a-f]{40}/' "$1" | cut -c6-45 | LC_ALL=C sort -u | paste -sd, - || true
+content_fingerprint_in_body() {
+  grep -oE "${CONTENT_FINGERPRINT_LABEL} [0-9a-f]{40}" "$1" | head -n 1 | awk '{ print $NF }' || true
 }
 
-closed_source_commits() {
+closed_content_fingerprints() {
   list_sync_pull_requests closed "body,mergedAt" \
-    '.[] | select(.mergedAt == null) | [.body | scan("tree/([0-9a-f]{40})/") | .[0]] | unique | join(",")'
+    ".[] | select(.mergedAt == null) | .body | scan(\"${CONTENT_FINGERPRINT_LABEL} ([0-9a-f]{40})\") | .[0]"
 }
 
 [[ "$(git rev-parse HEAD)" == "$(fetch_branch_tip "$BASE_BRANCH")" ]] ||
@@ -86,15 +88,15 @@ if [[ ! -s "$patch_file" ]]; then
 fi
 
 [[ -s "$body_file" ]] || fail "${body_file} is missing or empty"
-source_commits="$(source_commits_in_body "$body_file")"
-[[ -n "$source_commits" ]] || fail "${body_file} records no product repository commits"
+content_fingerprint="$(content_fingerprint_in_body "$body_file")"
+[[ -n "$content_fingerprint" ]] || fail "${body_file} records no synced content fingerprint"
 
-closed_commits=""
+closed_fingerprints=""
 if [[ -z "$existing_number" ]]; then
-  closed_commits="$(closed_source_commits)"
+  closed_fingerprints="$(closed_content_fingerprints)"
 fi
-if [[ -n "$closed_commits" ]] && grep -qxF -- "$source_commits" <<<"$closed_commits"; then
-  echo "A maintainer closed the pull request for these product repository commits, so it stays closed until one of them changes"
+if [[ -n "$closed_fingerprints" ]] && grep -qxF -- "$content_fingerprint" <<<"$closed_fingerprints"; then
+  echo "A maintainer closed the pull request for this skill content, so it stays closed until a copied file changes upstream"
   exit 0
 fi
 

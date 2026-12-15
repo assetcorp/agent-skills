@@ -21,6 +21,7 @@ trap 'rm -rf "$work_dir"' EXIT
 changed_plugins=0
 summary_lines=()
 synced_sources=()
+content_lines=()
 
 fail() {
   echo "::error::$*" >&2
@@ -135,6 +136,7 @@ sync_plugin() {
 
   versions="$(bump_patch_version "${plugin_dir}/.claude-plugin/plugin.json")"
   changed_plugins=$((changed_plugins + 1))
+  content_lines+=("${plugin} $(git -C "$source" rev-parse "HEAD:${skill_path}") $(git -C "$source" rev-parse HEAD:LICENSE) $(git -C "$source" rev-parse --verify --quiet HEAD:NOTICE || echo none)")
   summary_lines+=("- \`${plugin}\` ${versions% *} to ${versions#* }, from [${repository}@${source_commit:0:12}](https://github.com/${repository}/tree/${source_commit}/${skill_path})")
   echo "${plugin}: synced from ${repository}@${source_commit}, version ${versions% *} to ${versions#* }"
 }
@@ -151,6 +153,8 @@ write_outputs() {
       echo "Copies each plugin's skill, LICENSE, and NOTICE from the \`${SOURCE_BRANCH}\` branch of its product repository and raises the plugin's patch version."
       echo
       printf '%s\n' "${summary_lines[@]}"
+      echo
+      echo "Synced content fingerprint: $(printf '%s\n' "${content_lines[@]}" | LC_ALL=C sort | git hash-object --stdin)"
     } >"${output_dir}/pull-request-body.md"
   fi
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
