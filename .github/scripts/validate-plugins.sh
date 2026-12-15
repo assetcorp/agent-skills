@@ -106,7 +106,7 @@ check_plugin() {
     return
   fi
   check_manifest "$plugin" "$plugin_dir"
-  claude plugin validate --strict "$plugin_dir" || report "$plugin_dir" "claude plugin validate failed"
+  claude plugin validate --strict --profile directory "$plugin_dir" || report "$plugin_dir" "claude plugin validate failed"
   [[ -f "${plugin_dir}/LICENSE" ]] || report "$plugin_dir" "missing LICENSE"
   if [[ -f "${plugin_dir}/README.md" ]]; then
     words="$(count_readme_words "${plugin_dir}/README.md")"

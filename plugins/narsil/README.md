@@ -4,7 +4,7 @@ This plugin gives Claude a skill for adding search to an app with [Narsil](https
 
 ## What the skill covers
 
-Claude loads the skill when you ask for search, a search bar, autocomplete, faceted filtering, or semantic search in an app, and when your project already depends on a Narsil package. The skill tells Claude how to choose between an engine embedded in the app and a shared server. It also holds reference pages on keyword search with typo tolerance, filters and facet counts, sorting and pagination, vector and hybrid search, answers that cite their sources, offline search in a browser, persistence and snapshots, and the multi-node cluster.
+Claude can load the skill when you ask for search, a search bar, autocomplete, faceted filtering, or semantic search in an app, and when your project already depends on a Narsil package. The skill explains how to choose between an engine embedded in the app and a shared server. It also holds reference pages on keyword search with typo tolerance, filters and facet counts, sorting and pagination, vector and hybrid search, answers that cite their sources, offline search in a browser, persistence and snapshots, and the multi-node cluster.
 
 ## Install
 

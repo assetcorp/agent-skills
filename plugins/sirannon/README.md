@@ -4,7 +4,7 @@ This plugin gives Claude a skill for adding a [Sirannon](https://sirannon.sondel
 
 ## What the skill covers
 
-Claude loads the skill when you ask for a database, persistent storage, a database per tenant or per AI agent, live queries, offline sync between devices and a server, or backups, and when your project already depends on `@delali/sirannon-db`. The skill tells Claude how to choose between an embedded database and a server, and which driver to install for Node.js, the browser, Bun, or React Native with Expo. It also holds reference pages on migrations, change subscriptions and live queries, encryption, backups and restores, offline device sync, and replication with failover.
+Claude can load the skill when you ask for a database, persistent storage, a database per tenant or per AI agent, live queries, offline sync between devices and a server, or backups, and when your project already depends on `@delali/sirannon-db`. The skill explains how to choose between an embedded database and a server, and which driver to install for Node.js, the browser, Bun, or React Native with Expo. It also holds reference pages on migrations, change subscriptions and live queries, encryption, backups and restores, offline device sync, and replication with failover.
 
 ## Install
 
