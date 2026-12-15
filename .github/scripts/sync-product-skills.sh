@@ -7,6 +7,8 @@ readonly FETCH_RETRY_BASE_SECONDS=10
 readonly SAFE_PATH_PATTERN='^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
 readonly REGULAR_FILE_MODE="100644"
 readonly EXECUTABLE_FILE_MODE="100755"
+readonly VERSION_PATTERN='^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$'
+readonly MAX_VERSION_PART=999999999
 
 repository_root="$(git rev-parse --show-toplevel)"
 readonly repository_root
@@ -48,6 +50,9 @@ check_safe_path() {
     if [[ "$segment" == "." || "$segment" == ".." || "$segment" == *. ]]; then
       fail "Refusing path with a dot segment or a trailing dot: ${path}"
     fi
+    if [[ "$segment" == .git* ]]; then
+      fail "Refusing Git control file ${path}, because it changes which files Git and the plugin directory read"
+    fi
   done
 }
 
@@ -71,6 +76,9 @@ export_listed_files() {
     relative="${path#"$strip_prefix"}"
     mkdir -p "${destination}/$(dirname "$relative")"
     git -C "$source" cat-file blob "$object" >"${destination}/${relative}"
+    if [[ "$mode" == "$EXECUTABLE_FILE_MODE" ]]; then
+      chmod 755 "${destination}/${relative}"
+    fi
     exported=$((exported + 1))
   done <"$listing"
   echo "$exported"
@@ -79,8 +87,11 @@ export_listed_files() {
 bump_patch_version() {
   local manifest="$1" current next
   current="$(jq -r '.version // empty' "$manifest")"
-  if [[ ! "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-    fail "${manifest} has version '${current}', expected MAJOR.MINOR.PATCH"
+  if [[ ! "$current" =~ $VERSION_PATTERN ]]; then
+    fail "${manifest} has version '${current}', expected MAJOR.MINOR.PATCH with up to nine digits in each part and no leading zeros"
+  fi
+  if ((BASH_REMATCH[3] >= MAX_VERSION_PART)); then
+    fail "${manifest} has patch version ${BASH_REMATCH[3]}, which can't go higher; raise the minor version by hand"
   fi
   next="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
   jq --indent 2 --arg version "$next" '.version = $version' "$manifest" >"${work_dir}/manifest.json"
@@ -115,7 +126,7 @@ sync_plugin() {
   rm -rf "${plugin_dir:?}/skills" "${plugin_dir}/LICENSE" "${plugin_dir}/NOTICE"
   cp -R "${staging}/." "${plugin_dir}/"
 
-  if [[ -z "$(git -C "$repository_root" status --porcelain --untracked-files=all -- "plugins/${plugin}")" ]]; then
+  if [[ -z "$(git -C "$repository_root" status --porcelain --untracked-files=all --ignored=matching -- "plugins/${plugin}")" ]]; then
     echo "${plugin}: matches ${repository}@${source_commit}"
     return 0
   fi
@@ -131,7 +142,7 @@ write_outputs() {
   local changed="false"
   if ((changed_plugins > 0)); then
     changed="true"
-    git -C "$repository_root" add --all -- plugins
+    git -C "$repository_root" add --all --force -- plugins
     git -C "$repository_root" diff --cached --binary -- plugins >"${output_dir}/changes.patch"
     git -C "$repository_root" reset --quiet -- plugins
     {

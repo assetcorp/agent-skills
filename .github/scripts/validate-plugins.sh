@@ -3,8 +3,11 @@ set -euo pipefail
 
 readonly MARKETPLACE_FILE=".claude-plugin/marketplace.json"
 readonly PLUGIN_SOURCE_PATTERN='^\./plugins/[A-Za-z0-9._-]+$'
-readonly SEMVER_PATTERN='^[0-9]+\.[0-9]+\.[0-9]+$'
+readonly VERSION_PATTERN='^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$'
 readonly MIN_README_WORDS=40
+readonly MAX_REPOSITORY_ENTRIES=9999
+readonly MAX_REPOSITORY_BYTES=$((50 * 1024 * 1024))
+readonly REFUSED_GIT_ATTRIBUTES_PATTERN='export-ignore|export-subst|filter'
 readonly MAX_PLUGIN_FILES=512
 readonly MAX_UNINSPECTED_FILE_BYTES=$((256 * 1024))
 readonly MAX_FILE_BYTES=$((5 * 1024 * 1024))
@@ -30,7 +33,7 @@ to_lower() {
 }
 
 count_readme_words() {
-  awk '/^[[:space:]]*(```|~~~)/ { in_code = !in_code; next } !in_code { words += NF } END { print words + 0 }' "$1"
+  awk '/^[[:space:]]*(```|~~~)/ { in_code = !in_code; next } !in_code { for (i = 1; i <= NF; i++) if ($i ~ /[[:alnum:]]/) words++ } END { print words + 0 }' "$1"
 }
 
 check_manifest() {
@@ -44,7 +47,8 @@ check_manifest() {
     return
   fi
   [[ "$(jq -r '.name // empty' "$manifest")" == "$plugin" ]] || report "$manifest" "name must be '${plugin}', the marketplace entry name"
-  [[ "$(jq -r '.version // empty' "$manifest")" =~ $SEMVER_PATTERN ]] || report "$manifest" "version must be MAJOR.MINOR.PATCH"
+  [[ "$(jq -r '.version // empty' "$manifest")" =~ $VERSION_PATTERN ]] ||
+    report "$manifest" "version must be MAJOR.MINOR.PATCH with up to nine digits in each part and no leading zeros"
   local field
   for field in description author.name license homepage documentationUrl; do
     [[ -n "$(jq -r --arg field "$field" 'getpath($field | split(".")) // empty | strings' "$manifest")" ]] ||
@@ -60,6 +64,7 @@ check_entry_name() {
   [[ "$name" != *. ]] || report "$path" "name ends with a dot"
   [[ ! "$lowered" =~ $WINDOWS_DEVICE_NAME_PATTERN ]] || report "$path" "name is a Windows device name"
   [[ ! "$lowered" =~ $SYSTEM_FILE_PATTERN ]] || report "$path" "macOS or Windows system file"
+  [[ "$name" != .git* ]] || report "$path" "Git control file, which changes which files Git and the plugin directory read"
 }
 
 check_file() {
@@ -117,7 +122,35 @@ check_plugin() {
   check_plugin_files "$plugin_dir"
 }
 
+check_repository() {
+  local path file_count=0 total_bytes=0 folder_count
+  while IFS= read -r -d '' path; do
+    [[ -f "$path" ]] || continue
+    file_count=$((file_count + 1))
+    total_bytes=$((total_bytes + $(wc -c <"$path" | tr -d '[:space:]')))
+    if [[ "$(basename "$path")" == ".gitattributes" ]] && grep -qE -- "$REFUSED_GIT_ATTRIBUTES_PATTERN" "$path"; then
+      report "$path" "sets export-ignore, export-subst, or filter, which stops the plugin directory from validating the repository"
+    fi
+  done < <(git ls-files -z --cached --others --exclude-standard --deduplicate)
+  folder_count="$(find . -path ./.git -prune -o -mindepth 1 -type d -print | wc -l | tr -d '[:space:]')"
+  ((file_count + folder_count <= MAX_REPOSITORY_ENTRIES)) ||
+    report "." "$((file_count + folder_count)) files and folders, more than ${MAX_REPOSITORY_ENTRIES}"
+  ((total_bytes < MAX_REPOSITORY_BYTES)) || report "." "${total_bytes} bytes of files, 50 MiB or more"
+}
+
+check_unlisted_plugin_folders() {
+  local listed="$1" path
+  while IFS= read -r -d '' path; do
+    if [[ ! -d "$path" || -L "$path" ]]; then
+      report "$path" "only plugin folders belong in plugins/"
+    elif ! grep -qxF -- "$(basename "$path")" <<<"$listed"; then
+      report "$path" "plugin folder that the marketplace doesn't list"
+    fi
+  done < <(find plugins -mindepth 1 -maxdepth 1 -print0)
+}
+
 claude plugin validate --strict . || report "$MARKETPLACE_FILE" "claude plugin validate failed for the marketplace"
+check_repository
 
 entries="$(jq -r '.plugins[] | [.name, (.source | if type == "string" then . else "non-relative source" end)] | @tsv' "$MARKETPLACE_FILE")"
 [[ -n "$entries" ]] || report "$MARKETPLACE_FILE" "marketplace lists no plugins"
@@ -126,6 +159,8 @@ while IFS=$'\t' read -r plugin source; do
   [[ -n "$plugin" ]] || continue
   check_plugin "$plugin" "$source"
 done <<<"$entries"
+
+check_unlisted_plugin_folders "$(cut -f1 <<<"$entries")"
 
 if ((problems > 0)); then
   echo "${problems} problem(s) found" >&2

@@ -20,15 +20,25 @@ fail() {
   exit 1
 }
 
+fetch_branch_tip() {
+  local branch="$1"
+  if git fetch --quiet --depth 1 origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" 2>/dev/null; then
+    git rev-parse "refs/remotes/origin/${branch}"
+  fi
+}
+
 open_pull_request_number() {
   gh pr list --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty'
 }
 
-remote_branch_tree() {
-  if git fetch --quiet --depth 1 origin "refs/heads/${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}" 2>/dev/null; then
-    git rev-parse "refs/remotes/origin/${SYNC_BRANCH}^{tree}"
-  fi
+closed_unmerged_pull_requests_at() {
+  local commit="$1"
+  gh pr list --base "$BASE_BRANCH" --head "$SYNC_BRANCH" --state closed --json headRefOid,mergedAt \
+    --jq "[.[] | select(.mergedAt == null and .headRefOid == \"${commit}\")] | length"
 }
+
+[[ "$(git rev-parse HEAD)" == "$(fetch_branch_tip "$BASE_BRANCH")" ]] ||
+  fail "This run synced $(git rev-parse --short HEAD), which is not the tip of ${BASE_BRANCH}, so it changes nothing. The next run on ${BASE_BRANCH} syncs again."
 
 existing_number="$(open_pull_request_number)"
 
@@ -48,17 +58,22 @@ fi
 git switch --quiet -C "$SYNC_BRANCH"
 git apply --index --binary "$patch_file"
 
-outside_plugins="$(git diff --cached --name-only | grep -v '^plugins/' || true)"
+outside_plugins="$(git diff --cached --no-renames --name-only | grep -v '^plugins/' || true)"
 [[ -z "$outside_plugins" ]] || fail "The sync patch changes files outside plugins/: ${outside_plugins//$'\n'/, }"
 git diff --cached --quiet && fail "The sync patch applies no change"
 
 git -c user.name="$BOT_NAME" -c user.email="$BOT_EMAIL" commit --quiet --no-verify -m "$PULL_REQUEST_TITLE"
 
-if [[ "$(git rev-parse 'HEAD^{tree}')" != "$(remote_branch_tree)" ]]; then
+sync_branch_tip="$(fetch_branch_tip "$SYNC_BRANCH")"
+if [[ -n "$sync_branch_tip" && "$(git rev-parse 'HEAD^{tree}')" == "$(git rev-parse "${sync_branch_tip}^{tree}")" ]]; then
+  echo "${SYNC_BRANCH} already holds these changes"
+  if [[ -z "$existing_number" && "$(closed_unmerged_pull_requests_at "$sync_branch_tip")" != "0" ]]; then
+    echo "A maintainer closed the pull request for these changes, so it stays closed until a product repository changes again"
+    exit 0
+  fi
+else
   git push --quiet --force origin "HEAD:refs/heads/${SYNC_BRANCH}"
   echo "Pushed ${SYNC_BRANCH}"
-else
-  echo "${SYNC_BRANCH} already holds these changes"
 fi
 
 if [[ -n "$existing_number" ]]; then
