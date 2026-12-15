@@ -1,0 +1,25 @@
+{
+  "name": "assetcorp",
+  "description": "Each plugin teaches Claude to build with one of the libraries and tools that assetcorp publishes.",
+  "owner": {
+    "name": "Delali",
+    "url": "https://sondelali.com"
+  },
+  "plugins": [
+    {
+      "name": "narsil",
+      "source": "./plugins/narsil",
+      "category": "development"
+    },
+    {
+      "name": "sirannon",
+      "source": "./plugins/sirannon",
+      "category": "development"
+    },
+    {
+      "name": "uhttp",
+      "source": "./plugins/uhttp",
+      "category": "development"
+    }
+  ]
+}

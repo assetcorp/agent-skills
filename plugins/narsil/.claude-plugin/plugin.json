@@ -1,0 +1,26 @@
+{
+  "name": "narsil",
+  "displayName": "Narsil",
+  "version": "1.0.0",
+  "description": "Adds search to an app with Narsil, embedded from TypeScript, Rust, Python, or Go, or served over HTTP, with full-text, faceted, semantic, and hybrid search.",
+  "author": {
+    "name": "Delali",
+    "url": "https://sondelali.com"
+  },
+  "homepage": "https://narsil.sondelali.com",
+  "repository": "https://github.com/assetcorp/narsil",
+  "license": "Apache-2.0",
+  "keywords": [
+    "search",
+    "full-text-search",
+    "semantic-search",
+    "vector-search",
+    "typescript",
+    "rust",
+    "python",
+    "go"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://narsil.sondelali.com",
+  "supportUrl": "https://github.com/assetcorp/narsil/issues"
+}
