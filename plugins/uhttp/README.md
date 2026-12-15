@@ -22,10 +22,12 @@ The plugin holds one skill written as Markdown files. It has no hooks, MCP serve
 When Claude follows the skill in your project, it can take these steps:
 
 - Check the Node.js version, the platform, and the glibc version with `node`, and with `docker run` on a base image from one of your Dockerfiles.
-- Install uWebSockets.js from its GitHub repository at a fixed tag, then `@delali/uhttp` from npm, with the project's package manager. With Yarn 4, it first adds the uWebSockets.js repository to Yarn's approved Git repositories.
+- Change a Dockerfile whose base image uses Debian 12 or Alpine Linux to a Debian `trixie` image, because uWebSockets.js needs a newer glibc than those images hold.
+- Install uWebSockets.js from its GitHub repository at a fixed tag, then `@delali/uhttp` from npm, with the project's package manager. With Yarn 4, it first sets Yarn's approved Git repositories to the uWebSockets.js repository with `yarn config set`, which replaces any list of approved repositories that the project already has.
 - Set `"type": "module"` in `package.json` and change `moduleResolution` in `tsconfig.json` when the project uses CommonJS.
 - Read the documentation for the installed version at uhttp.sondelali.com, and read the package's type definitions from jsDelivr when Yarn Plug'n'Play keeps them inside an archive.
-- Type-check the code, start the server, and send requests to it on your machine with `curl`, `fetch`, or a WebSocket, so that it can confirm that each route answers.
+- Type-check the code, start the server, and send requests to it with `curl`, `fetch`, or a WebSocket, so that it can confirm that each route answers. When the code leaves out the `host` option, the server listens on every network interface while it runs, so other machines on your network can reach it.
+- When you move an app from Express, Fastify, or Hono, start the old app to record the response of each route, replace its middleware packages with uhttp middleware, rewrite its tests, remove the old framework once those tests pass, and compare the new server's responses with the recorded ones.
 
 Your Claude Code permission settings decide whether Claude asks you before it runs each command.
 
