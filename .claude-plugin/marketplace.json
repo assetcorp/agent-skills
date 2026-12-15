@@ -1,0 +1,20 @@
+{
+  "name": "assetcorp",
+  "description": "Claude Code plugins that teach Claude to build with Narsil search and the Sirannon database.",
+  "owner": {
+    "name": "Delali",
+    "url": "https://sondelali.com"
+  },
+  "plugins": [
+    {
+      "name": "narsil",
+      "source": "./plugins/narsil",
+      "category": "development"
+    },
+    {
+      "name": "sirannon",
+      "source": "./plugins/sirannon",
+      "category": "development"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "sirannon",
+  "displayName": "Sirannon",
+  "version": "1.0.0",
+  "description": "Adds a Sirannon SQLite database to an app, embedded in a Node.js process or served over HTTP and WebSocket, with migrations, a database per tenant, live queries, backups, and offline sync.",
+  "author": {
+    "name": "Delali",
+    "url": "https://sondelali.com"
+  },
+  "homepage": "https://sirannon.sondelali.com",
+  "repository": "https://github.com/assetcorp/sirannon-db",
+  "license": "Apache-2.0",
+  "keywords": [
+    "sqlite",
+    "database",
+    "multi-tenant",
+    "live-queries",
+    "replication",
+    "offline-sync",
+    "typescript"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://sirannon.sondelali.com",
+  "supportUrl": "https://github.com/assetcorp/sirannon-db/issues"
+}
