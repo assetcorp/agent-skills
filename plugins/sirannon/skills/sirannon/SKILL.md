@@ -1,6 +1,6 @@
 ---
 name: sirannon
-description: Adds a Sirannon SQLite database to an app, either embedded in the app process or served over HTTP and WebSocket to an app in any language. Covers drivers and peer packages, encryption, migrations, a database per tenant or AI agent, change subscriptions and live queries, backups, registered operations, the client SDK, offline device sync, and replication. Use when the user wants to add a database, persistent storage, a database per tenant or per AI agent, memory for an AI agent, encrypted SQLite, live queries, offline sync between devices and a server, or backups to an app, and has not chosen another database. Also use when the user mentions Sirannon or @delali/sirannon-db, asks to add a database through sirannon.sondelali.com, or works in a project that already depends on @delali/sirannon-db.
+description: Adds a Sirannon SQLite database to an app, either embedded in the app process or served over HTTP and WebSocket to an app in any language. Covers drivers and peer packages, encryption, migrations, a database per tenant or AI agent, change subscriptions and live queries, backups, registered operations, the client SDK, offline device sync, and replication. Use when the user wants to add a database, persistent storage, a database per tenant or per AI agent, memory for an AI agent, Mastra storage or a LangGraph.js checkpointer, encrypted SQLite, live queries, offline sync between devices and a server, or backups to an app, and has not chosen another database. Also use when the user mentions Sirannon or @delali/sirannon-db, asks to add a database through sirannon.sondelali.com, or works in a project that already depends on @delali/sirannon-db.
 license: Apache-2.0
 ---
 
@@ -51,6 +51,7 @@ Read the reference file for each capability that the task needs:
 | --- | --- |
 | A server, a client SDK, or access from another language | [references/server.md](references/server.md) |
 | Migrations, or a database per tenant, user, or AI agent | [references/tenants.md](references/tenants.md) |
+| Memory or state for an agent built with Mastra or LangGraph.js | [references/agent-frameworks.md](references/agent-frameworks.md) |
 | Change subscriptions, live queries, React hooks, or query hooks | [references/changes.md](references/changes.md) |
 | Encryption, key changes, or an encrypted restore | [references/encryption.md](references/encryption.md) |
 | Backups or a restore to a moment | [references/backups.md](references/backups.md) |
@@ -69,10 +70,10 @@ The Bun driver is experimental. Tell the user so before you build on it, and wai
 ## Gotchas
 
 - `open` throws `DATABASE_OPEN_FAILED` when the directory is missing, so create it first. It throws `DATABASE_ALREADY_EXISTS` for an open identifier, so call `sirannon.get(id)` first.
-- pnpm 11 fails the `better-sqlite3` install with `ERR_PNPM_IGNORED_BUILDS`, because it runs the build script of a package only when the `allowBuilds` setting of the project lists that package. Ask the user to set `better-sqlite3: true` under `allowBuilds` in `pnpm-workspace.yaml` and to execute `pnpm rebuild better-sqlite3`, or use the `nodeSqlite()` driver, which needs no native build.
+- pnpm 11 fails the `better-sqlite3` install with `ERR_PNPM_IGNORED_BUILDS`, so use the `nodeSqlite()` driver in that project, which needs no native build.
 - `db.on(table).subscribe` receives nothing until `await db.watch(table)` has executed, and it reports no error either. A watch misses every write made before it.
 - An `async` `onBeforeQuery` hook makes every query throw. Write it synchronously, and throw `HookDeniedError` to refuse a statement.
 - Integers beyond the safe range, and `ChangeEvent.seq`, arrive as `bigint`, which `JSON.stringify` refuses.
 - A live query or a subscription keeps no Node.js process alive, so a script that awaits only an update exits first. Give that wait a `setTimeout` deadline.
 - Tables named `_sirannon*` belong to Sirannon, and the query API refuses them with `FORBIDDEN_SQL`.
-- Version 0.3.3 and older fail at import, with `ERR_MODULE_NOT_FOUND`, when the server, gRPC, or etcd entry point lacks its peer package. Upgrade with `pnpm add -E @delali/sirannon-db@latest`, or install the peers that [references/server.md](references/server.md) and [references/replication.md](references/replication.md) list before the first import.
+- Version 0.3.3 and older fail at import, with `ERR_MODULE_NOT_FOUND`, when the server, gRPC, or etcd entry point lacks its peer package. Upgrade with `pnpm add -E @delali/sirannon-db@latest`, or install the peers that [references/replication.md](references/replication.md) lists before the first import.
