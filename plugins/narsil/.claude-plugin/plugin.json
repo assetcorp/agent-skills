@@ -2,7 +2,7 @@
   "name": "narsil",
   "displayName": "Narsil",
   "version": "1.0.0",
-  "description": "Adds search to an app with Narsil, embedded from TypeScript, Rust, Python, or Go, or served over HTTP, with full-text, faceted, semantic, and hybrid search.",
+  "description": "Adds Narsil, an open source distributed search engine, to an app, with full-text, vector, hybrid, and geosearch on a cluster that partitions and replicates each index, or on an engine embedded in TypeScript, Rust, Python, or Go.",
   "author": {
     "name": "Delali",
     "url": "https://sondelali.com"

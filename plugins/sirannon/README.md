@@ -1,6 +1,6 @@
 # Sirannon plugin for Claude Code
 
-This plugin gives Claude a skill for adding a [Sirannon](https://sirannon.sondelali.com) database to an app. Sirannon is a SQLite database library for JavaScript and TypeScript, which an app can embed in its process or serve over HTTP and WebSocket to apps in any language.
+This plugin gives Claude a skill for adding a [Sirannon](https://sirannon.sondelali.com) database to an app. Sirannon is an open source distributed database that stores its data in SQLite. A primary sends every change to its read replicas, and with an etcd coordinator an in-sync replica takes over when the primary fails. An app can embed Sirannon in its process, or serve it over HTTP and WebSocket to apps in any language.
 
 ## What the skill covers
 

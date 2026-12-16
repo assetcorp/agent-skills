@@ -1,6 +1,6 @@
 # Narsil plugin for Claude Code
 
-This plugin gives Claude a skill for adding search to an app with [Narsil](https://narsil.sondelali.com). Narsil is a search engine with packages for TypeScript, Rust, Python, and Go, and its server lets an app in any language search over HTTP.
+This plugin gives Claude a skill for adding search to an app with [Narsil](https://narsil.sondelali.com). Narsil is an open source distributed search engine, whose cluster partitions each index across its nodes and copies every write to the index's in-sync replicas. The same engine also embeds in a TypeScript, Rust, Python, or Go program, and its server lets an app in any language search over HTTP.
 
 ## What the skill covers
 
