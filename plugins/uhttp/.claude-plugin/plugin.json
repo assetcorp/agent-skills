@@ -20,5 +20,6 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://uhttp.sondelali.com/docs",
-  "supportUrl": "https://github.com/assetcorp/uhttp/issues"
+  "supportUrl": "https://github.com/assetcorp/uhttp/issues",
+  "privacyPolicyUrl": "https://github.com/assetcorp/agent-skills/blob/main/PRIVACY.md"
 }

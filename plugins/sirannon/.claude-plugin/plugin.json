@@ -21,5 +21,6 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://sirannon.sondelali.com/docs",
-  "supportUrl": "https://github.com/assetcorp/sirannon-db/issues"
+  "supportUrl": "https://github.com/assetcorp/sirannon-db/issues",
+  "privacyPolicyUrl": "https://github.com/assetcorp/agent-skills/blob/main/PRIVACY.md"
 }

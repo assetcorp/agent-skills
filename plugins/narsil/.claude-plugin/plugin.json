@@ -22,5 +22,6 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://narsil.sondelali.com/docs",
-  "supportUrl": "https://github.com/assetcorp/narsil/issues"
+  "supportUrl": "https://github.com/assetcorp/narsil/issues",
+  "privacyPolicyUrl": "https://github.com/assetcorp/agent-skills/blob/main/PRIVACY.md"
 }
