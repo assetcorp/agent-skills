@@ -22,6 +22,7 @@ The plugin holds one skill written as Markdown files. It has no hooks, MCP serve
 When Claude follows the skill in your project, it can take these steps:
 
 - Install the Narsil package for your language with the project's package manager, for example `pnpm add -E @delali/narsil`, `cargo add delali-narsil`, `pip install delali-narsil`, or `go get github.com/assetcorp/narsil/packages/go/engine`.
+- Ask you to install uWebSockets.js from its GitHub repository when you choose the TypeScript server, because its author publishes it only on GitHub.
 - Read the documentation for the installed version at narsil.sondelali.com, docs.rs, PyPI, or pkg.go.dev.
 - Start the `ghcr.io/assetcorp/narsil` container image with Docker when you choose to serve the index.
 - Type-check, compile, and run the code that it writes, so that it can confirm that a document comes back from a matching search.

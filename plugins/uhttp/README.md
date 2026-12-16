@@ -4,7 +4,7 @@ This plugin gives Claude a skill for adding [uhttp](https://uhttp.sondelali.com)
 
 ## What the skill covers
 
-Claude can load the skill when you ask for an HTTP API, a WebSocket server, server-sent events, or file uploads in a Node.js app, when you want to move an app from Express, Fastify, or Hono, and when your project already depends on `@delali/uhttp`. The skill explains how to check that the machine can run uWebSockets.js, how to install it before uhttp, and how to declare each part of a request that a route reads. It also holds reference pages on routes and middleware, validated request bodies, file uploads, WebSockets with pub/sub, worker threads, HTTPS and proxies, the optional middleware such as CORS, cookies, and rate limits, and migration from other frameworks.
+Claude can load the skill when you ask for an HTTP API, a WebSocket server, server-sent events, or file uploads in a Node.js app, when you want to move an app from Express, Fastify, or Hono, and when your project already depends on `@delali/uhttp`. The skill explains how to check that the machine can run uWebSockets.js, how you install it before Claude installs uhttp, and how to declare each part of a request that a route reads. It also holds reference pages on routes and middleware, validated request bodies, file uploads, WebSockets with pub/sub, worker threads, HTTPS and proxies, the optional middleware such as CORS, cookies, and rate limits, and migration from other frameworks.
 
 ## Install
 
@@ -23,7 +23,8 @@ When Claude follows the skill in your project, it can take these steps:
 
 - Check the Node.js version, the platform, and the glibc version with `node`, and with `docker run` on a base image from one of your Dockerfiles.
 - Change a Dockerfile whose base image uses Debian 12 or Alpine Linux to a Debian `trixie` image, because uWebSockets.js needs a newer glibc than those images hold.
-- Install uWebSockets.js from its GitHub repository at a fixed tag, then `@delali/uhttp` from npm, with the project's package manager. With Yarn 4.14.0 or later, it first asks you to add the uWebSockets.js repository to the `approvedGitRepositories` list in `.yarnrc.yml`.
+- Ask you to install uWebSockets.js from its GitHub repository at a fixed tag, and give you the command for the project's package manager, because its author publishes it only on GitHub. With Yarn 4.14.0 or later, it also asks you to add the uWebSockets.js repository to the `approvedGitRepositories` list in `.yarnrc.yml`.
+- Install `@delali/uhttp` from npm with the project's package manager once you confirm that uWebSockets.js is installed.
 - Set `"type": "module"` in `package.json` and change `moduleResolution` in `tsconfig.json` when the project uses CommonJS.
 - Read the documentation for the installed version at uhttp.sondelali.com, and read the package's type definitions from jsDelivr when Yarn Plug'n'Play keeps them inside an archive.
 - Type-check the code, start the server, and send requests to it with `curl`, `fetch`, or a WebSocket, so that it can confirm that each route answers. When the code leaves out the `host` option, the server listens on every network interface while it runs, so other machines on your network can reach it.

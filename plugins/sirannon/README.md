@@ -22,6 +22,8 @@ The plugin holds one skill written as Markdown files. It has no hooks, MCP serve
 When Claude follows the skill in your project, it can take these steps:
 
 - Install `@delali/sirannon-db` and the packages that a feature needs with the project's package manager, for example `pnpm add -E @delali/sirannon-db better-sqlite3`.
+- Ask you to install uWebSockets.js from its GitHub repository when you choose to serve the database, because its author publishes it only on GitHub.
+- Ask you to approve the build script of `better-sqlite3` when pnpm 11 refuses to run it.
 - Read the documentation for the installed version at sirannon.sondelali.com.
 - Type-check and run the code that it writes, so that it can confirm that a row it writes comes back from a read.
 
