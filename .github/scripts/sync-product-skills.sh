@@ -122,7 +122,7 @@ sync_plugin() {
   [[ -f "${staging}/skills/${skill_name}/SKILL.md" ]] || fail "${repository}@${source_commit} has no ${skill_path}/SKILL.md"
 
   listing="${work_dir}/${plugin}-legal.list"
-  list_tree "$source" "$listing" LICENSE NOTICE
+  list_tree "$source" "$listing" LICENSE
   export_listed_files "$source" "$listing" "" "$staging" >/dev/null
   [[ -f "${staging}/LICENSE" ]] || fail "${repository}@${source_commit} has no LICENSE"
 
@@ -136,7 +136,7 @@ sync_plugin() {
 
   versions="$(bump_patch_version "${plugin_dir}/.claude-plugin/plugin.json")"
   changed_plugins=$((changed_plugins + 1))
-  content_lines+=("${plugin} $(git -C "$source" rev-parse "HEAD:${skill_path}") $(git -C "$source" rev-parse HEAD:LICENSE) $(git -C "$source" rev-parse --verify --quiet HEAD:NOTICE || echo none)")
+  content_lines+=("${plugin} $(git -C "$source" rev-parse "HEAD:${skill_path}") $(git -C "$source" rev-parse HEAD:LICENSE)")
   summary_lines+=("- \`${plugin}\` ${versions% *} to ${versions#* }, from [${repository}@${source_commit:0:12}](https://github.com/${repository}/tree/${source_commit}/${skill_path})")
   echo "${plugin}: synced from ${repository}@${source_commit}, version ${versions% *} to ${versions#* }"
 }
@@ -150,7 +150,7 @@ write_outputs() {
     git -C "$repository_root" diff --cached --binary -- plugins >"${output_dir}/changes.patch"
     git -C "$repository_root" reset --quiet -- plugins
     {
-      echo "Copies each plugin's skill, its LICENSE, and its NOTICE where one exists from the \`${SOURCE_BRANCH}\` branch of its product repository and raises the plugin's patch version."
+      echo "Copies each plugin's skill and its LICENSE from the \`${SOURCE_BRANCH}\` branch of its product repository and raises the plugin's patch version."
       echo
       printf '%s\n' "${summary_lines[@]}"
       echo

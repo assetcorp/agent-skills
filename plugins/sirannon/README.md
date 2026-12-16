@@ -18,4 +18,4 @@ Every day, a workflow in [assetcorp/agent-skills](https://github.com/assetcorp/a
 
 ## License
 
-The Apache License, Version 2.0, covers this plugin. The workflow copies the LICENSE and NOTICE files in this folder from the Sirannon repository along with the skill.
+The Apache License, Version 2.0, covers this plugin. The workflow copies the LICENSE file in this folder from the Sirannon repository along with the skill.
