@@ -1,7 +1,7 @@
 {
   "name": "narsil",
   "displayName": "Narsil",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Adds Narsil, an open source distributed search engine, to an app, with full-text, vector, hybrid, and geosearch on a cluster that partitions and replicates each index, or on an engine embedded in TypeScript, Rust, Python, or Go.",
   "author": {
     "name": "Delali",
