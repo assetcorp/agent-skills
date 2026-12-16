@@ -19,14 +19,7 @@ In Claude Code, add this marketplace and install the plugin:
 
 The plugin holds one skill written as Markdown files. It has no hooks, MCP servers, or scripts, so it sends no data anywhere when Claude loads it.
 
-When Claude follows the skill in your project, it can take these steps:
-
-- Install the Narsil package for your language with the project's package manager, for example `pnpm add -E @delali/narsil`, `cargo add delali-narsil`, `pip install delali-narsil`, or `go get github.com/assetcorp/narsil/packages/go/engine`.
-- Read the documentation for the installed version at narsil.sondelali.com, docs.rs, PyPI, or pkg.go.dev.
-- Start the `ghcr.io/assetcorp/narsil` container image with Docker when you choose to serve the index.
-- Type-check, compile, and run the code that it writes, so that it can confirm that a document comes back from a matching search.
-
-Claude Code asks you before Claude runs each command, unless your permission settings already allow that command.
+The skill describes Narsil, its API, and the rules that keep an index correct and safe. While Claude follows the skill, Claude can read the types of the Narsil package that your project uses, together with the documentation for that version at narsil.sondelali.com, docs.rs, PyPI, or pkg.go.dev.
 
 ## Source and support
 
