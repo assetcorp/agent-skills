@@ -20,6 +20,6 @@
     "typescript"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://sirannon.sondelali.com",
+  "documentationUrl": "https://sirannon.sondelali.com/docs",
   "supportUrl": "https://github.com/assetcorp/sirannon-db/issues"
 }

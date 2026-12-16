@@ -19,6 +19,6 @@
     "typescript"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://uhttp.sondelali.com",
+  "documentationUrl": "https://uhttp.sondelali.com/docs",
   "supportUrl": "https://github.com/assetcorp/uhttp/issues"
 }
