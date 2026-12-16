@@ -20,7 +20,7 @@
     "python",
     "go"
   ],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://narsil.sondelali.com",
   "supportUrl": "https://github.com/assetcorp/narsil/issues"
 }
