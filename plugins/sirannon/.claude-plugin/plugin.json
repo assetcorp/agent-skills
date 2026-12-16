@@ -1,7 +1,7 @@
 {
   "name": "sirannon",
   "displayName": "Sirannon",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Adds Sirannon, an open source distributed database that stores its data in SQLite, to an app, with a separate database for each tenant or AI agent, read replicas that take over when the primary fails, live queries, and offline sync.",
   "author": {
     "name": "Delali",
