@@ -1,7 +1,7 @@
 {
   "name": "uhttp",
   "displayName": "uhttp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Builds HTTP and WebSocket servers for Node.js with uhttp on uWebSockets.js, with routes, middleware, uploads, worker threads, and migration from other frameworks.",
   "author": {
     "name": "Delali",

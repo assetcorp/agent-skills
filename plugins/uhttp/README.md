@@ -23,7 +23,7 @@ When Claude follows the skill in your project, it can take these steps:
 
 - Check the Node.js version, the platform, and the glibc version with `node`, and with `docker run` on a base image from one of your Dockerfiles.
 - Change a Dockerfile whose base image uses Debian 12 or Alpine Linux to a Debian `trixie` image, because uWebSockets.js needs a newer glibc than those images hold.
-- Install uWebSockets.js from its GitHub repository at a fixed tag, then `@delali/uhttp` from npm, with the project's package manager. With Yarn 4, it first sets Yarn's approved Git repositories to the uWebSockets.js repository with `yarn config set`, which replaces any list of approved repositories that the project already has.
+- Install uWebSockets.js from its GitHub repository at a fixed tag, then `@delali/uhttp` from npm, with the project's package manager. With Yarn 4.14.0 or later, it first asks you to add the uWebSockets.js repository to the `approvedGitRepositories` list in `.yarnrc.yml`.
 - Set `"type": "module"` in `package.json` and change `moduleResolution` in `tsconfig.json` when the project uses CommonJS.
 - Read the documentation for the installed version at uhttp.sondelali.com, and read the package's type definitions from jsDelivr when Yarn Plug'n'Play keeps them inside an archive.
 - Type-check the code, start the server, and send requests to it with `curl`, `fetch`, or a WebSocket, so that it can confirm that each route answers. When the code leaves out the `host` option, the server listens on every network interface while it runs, so other machines on your network can reach it.
